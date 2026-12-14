@@ -278,7 +278,7 @@ td.a button{min-height:38px;margin-bottom:4px}
 <div id="v9" style="display:none">
 <div class="bar"><input id="trq" type="search" autocomplete="off" placeholder="Cari customer…"><select id="trf"><option value="all">Semua customer</option><option value="late">Pernah terlambat</option><option value="over">Tertunggak sekarang</option><option value="good">Lancar</option></select><button class="p" id="trx">📥 Ekspor Excel</button><button id="trc">Ekspor CSV</button><span class="pv" id="trs" style="align-self:center;margin:0"></span></div>
 <div class="tw tl"><table><thead><tr><th>Customer</th><th>Kredit</th><th>Angsuran Dibayar</th><th>Tepat Waktu</th><th>Terlambat</th><th>Tertunggak</th><th>Pembayaran Terakhir</th><th>Penilaian</th><th>Aksi</th></tr></thead><tbody id="trb"></tbody></table></div>
-<div class="pv" style="margin-top:8px">Tepat waktu = dibayar pada atau sebelum tanggal jatuh tempo. Terlambat = dibayar setelah jatuh tempo. Tertunggak = sudah lewat jatuh tempo dan belum dibayar. Angsuran lama yang tanggal bayarnya tidak tercatat tidak ikut dinilai. Penilaian: Lancar (≥90% tepat waktu), Cukup (60–89%), Sering telat (&lt;60%).</div>
+<div class="pv" style="margin-top:8px">Jatuh tempo dihitung per angsuran, pada tanggal yang sama setiap bulan sejak tanggal kredit (angsuran ke-1 = tanggal kredit + 1 bulan, ke-2 = + 2 bulan, dan seterusnya; jika bulan tujuan tidak punya tanggal itu, dipakai tanggal terakhir bulan tersebut). Tepat waktu = dibayar pada atau sebelum tanggal jatuh tempo. Terlambat = dibayar setelah jatuh tempo. Tertunggak = sudah lewat jatuh tempo dan belum dibayar. Angsuran lama yang tanggal bayarnya tidak tercatat tidak ikut dinilai. Penilaian: Lancar (≥90% tepat waktu), Cukup (60–89%), Sering telat (&lt;60%).</div>
 </div>
 </main></div>
 <div id="ka" style="display:none"><div class="kwrap">
@@ -398,7 +398,8 @@ td.a button{min-height:38px;margin-bottom:4px}
 <dialog id="pd">
 <h3 style="margin-top:0">Catat Pembayaran Angsuran</h3>
 <div class="f"><label>Pelanggan</label><select id="ps"></select></div>
-<div class="g2"><div class="f"><label>Jumlah bulan dibayar</label><input id="pm" type="number" min="1" value="1"></div><div class="f"><label>Tanggal bayar</label><input id="pt" type="date"></div></div>
+<div class="g2"><div class="f"><label>Jumlah bulan dibayar</label><input id="pm" type="number" min="1" value="1"></div><div class="f"><label>Tanggal bayar</label><input id="ptd" type="date"></div></div>
+<div class="f"><label>Foto bukti transfer (opsional)</label><input id="pxf" type="file" accept="image/*" style="width:100%;min-width:0"><div id="pxp"></div></div>
 <div class="pv" id="pi"></div>
 <div style="display:flex;gap:8px;justify-content:flex-end"><button id="pc">Batal</button><button class="p" id="po">Simpan</button></div>
 </dialog>
@@ -503,7 +504,7 @@ if(isLun(x))return'';return '<tr><td><b>'+esc(x.nama)+'</b></td><td>'+esc(x.ket)
 $('tf3').innerHTML='<tr><td colspan=3>Total</td><td class=n>'+rp(tI)+'</td><td class=n>'+rp(tS)+'</td><td colspan=4></td></tr>';
 $('sk').innerHTML='<div class=c><small>Total sisa pinjaman</small><b>'+rp(tS)+'</b></div><div class=c><small>Sudah dibayar</small><b>'+rp(tI)+'</b></div><div class=c><small>Kredit belum lunas</small><b>'+n+'</b></div>'}
 function riw(id){var x=byId(id),h=hist(x);$('rt').textContent='Riwayat Pembayaran — '+x.nama;
-$('rb').innerHTML='<div class=pv>Sisa pinjaman sekarang: <b>'+rp(x.angs*x.sisa)+'</b> ('+x.sisa+' bulan lagi)</div>'+(h.length?'<div class=tw><table style=min-width:0><thead><tr><th>Ke-</th><th>Tanggal bayar</th><th>Jumlah</th><th>Sisa pinjaman</th></tr></thead><tbody>'+h.map(function(d,i){return '<tr><td>'+(i+1)+'</td><td>'+dT(d)+'</td><td class=n>'+rp(x.angs)+'</td><td class=n>'+rp(x.angs*(x.bulan-i-1))+'</td></tr>'}).join('')+'</tbody></table></div>':'<div class=em>Belum ada pembayaran.</div>')+'<div style="text-align:right;margin-top:10px"><button class=p onclick="waRiw('+x.id+')">💬 Kirim riwayat via WA</button></div>';$('rd').showModal()}
+$('rb').innerHTML='<div class=pv>Sisa pinjaman sekarang: <b>'+rp(x.angs*x.sisa)+'</b> ('+x.sisa+' bulan lagi)</div>'+(h.length?'<div class=tw><table style=min-width:0><thead><tr><th>Ke-</th><th>Tanggal bayar</th><th>Jumlah</th><th>Sisa pinjaman</th><th>Bukti</th></tr></thead><tbody>'+h.map(function(d,i){return '<tr><td>'+(i+1)+'</td><td>'+dT(d)+'</td><td class=n>'+rp(x.angs)+'</td><td class=n>'+rp(x.angs*(x.bulan-i-1))+'</td><td>'+(proofBtn(x,d)||'-')+'</td></tr>'}).join('')+'</tbody></table></div>':'<div class=em>Belum ada pembayaran.</div>')+'<div style="text-align:right;margin-top:10px"><button class=p onclick="waRiw('+x.id+')">💬 Kirim riwayat via WA</button></div>';$('rd').showModal()}
 var RM={};try{RM=JSON.parse(localStorage.getItem("kredit_rem")||"{}")}catch(e){}
 var qL=[],qi=0,qs=0;
 function sapa(x){return /^(bu|ibu|om|pak|bapak|tante|kak|mas|mbak|pdt)\b/i.test(x.nama)?x.nama:"Kak "+x.nama}
@@ -548,11 +549,14 @@ svF((tag||"kredit")+"-"+iso(new Date())+".xlsx",new Blob([out],{type:"applicatio
 $("xl").onclick=function(){xlsx()};
 function popP(sel){var a=data.filter(function(x){return x.sisa>0});$("ps").innerHTML=a.map(function(x){return '<option value="'+x.id+'"'+(x.id===sel?' selected':'')+'>'+esc(x.nama)+(x.ket?' — '+esc(x.ket):'')+' • sisa '+rp(x.angs*x.sisa)+'</option>'}).join("")}
 function pp(){var x=byId(+$("ps").value);if(!x){$("pi").textContent="";return}var m=Math.min(x.sisa,Math.max(1,+$("pm").value||1)),ns=x.sisa-m;$("pi").innerHTML="Angsuran "+rp(x.angs)+" × "+m+" bln = <b>"+rp(x.angs*m)+"</b><br>Sisa bulan: "+x.sisa+" → <b>"+ns+"</b><br>Sisa pinjaman: "+rp(x.angs*x.sisa)+" → <b>"+rp(x.angs*ns)+"</b>"+(ns===0?" (LUNAS)":"")}
-function openP(id){if(!data.some(function(x){return x.sisa>0})){alert("Semua kredit sudah lunas.");return}popP(id);$("pm").value=1;$("pt").value=iso(new Date());pp();$("pd").showModal()}
+function openP(id){if(!data.some(function(x){return x.sisa>0})){alert("Semua kredit sudah lunas.");return}popP(id);$("pm").value=1;$("ptd").value=iso(new Date());pxData="";$("pxf").value="";$("pxp").innerHTML="";pp();$("pd").showModal()}
 $("payb").onclick=function(){openP()};
 $("ps").onchange=pp;$("pm").oninput=pp;
 $("pc").onclick=function(){$("pd").close()};
-$("po").onclick=function(){var x=byId(+$("ps").value);if(!x)return;var m=Math.min(x.sisa,Math.max(1,+$("pm").value||1));x.sisa-=m;x.bayar=x.bayar||[];for(var i=0;i<m;i++)x.bayar.push($("pt").value);save();$("pd").close();render()};
+$("po").onclick=async function(){var x=byId(+$("ps").value);if(!x)return;var m=Math.min(x.sisa,Math.max(1,+$("pm").value||1)),dt=$("ptd").value||iso(new Date()),ph=pxData;
+x.sisa-=m;x.bayar=x.bayar||[];for(var i=0;i<m;i++)x.bayar.push(dt);save();$("pd").close();render();pxData="";
+if(ph){try{await api("/rest/v1/pembayaran","POST",{kredit_id:x.id,jumlah:m,tgl:dt,foto:ph,status:"disetujui",catatan:"Dicatat admin"},{Prefer:"return=minimal"});await loadPay();render()}
+catch(e){alert("Pembayaran tersimpan, tetapi foto bukti gagal disimpan. Pastikan setup-foto-admin.sql sudah dijalankan di Supabase.\n"+e.message)}}};
 function pv(){var a=+$("fa").value||0,b=+$("fb").value||0,s=+$("fs").value||0,d=+$("fd").value||0,m=+$("fm").value||0;$("pv").textContent="Total: "+rp(a*b)+"  •  Sisa tagihan: "+rp(a*s)+(m?"  •  Untung: "+rp(d+a*b-m):"")}
 function openF(x){editId=x?x.id:null;fromReq=null;popU(x?x.uid:null);$("dt").textContent=x?"Edit Kredit":"Tambah Kredit";
 $("fn").value=x?x.nama:"";$("fk").value=x?x.ket:"";$("fh").value=x&&x.hp?x.hp:"";$("ft").value=x?x.tgl:iso(new Date());
@@ -989,7 +993,7 @@ catch(e){alert("Gagal membuat cadangan: "+e.message)}btn.disabled=false};
 var TR=[],TRH=["Customer","Kredit","Angsuran ke","Jatuh Tempo","Tanggal Bayar","Selisih (hari)","Status","Nominal"],TRS=["Customer","Jumlah Kredit","Angsuran Dibayar","Tepat Waktu","Terlambat","Tanggal Tidak Tercatat","Tertunggak Sekarang","% Tepat Waktu","Rata-rata Telat (hari)","Telat Terlama (hari)","Pembayaran Terakhir","Penilaian"];
 function dayDiff(a,b){return Math.round((Date.parse(b)-Date.parse(a))/864e5)}
 function trInst(x){var h=hist(x),paid=x.bulan-x.sisa,td=iso(new Date()),o=[],n,d,ds,p,df,st;
-for(n=1;n<=x.bulan;n++){d=am(x.tgl,n);ds=d?iso(d):"";
+for(n=1;n<=x.bulan;n++){d=am(x.tgl,n);ds=d?iso(d):""
 if(n<=paid){p=h[n-1]||"";if(p&&ds){df=dayDiff(ds,p);st=df>0?"late":"ok"}else{df=null;st="nodate"}}
 else{p="";if(ds&&ds<td){df=dayDiff(ds,td);st="over"}else{df=null;st="next"}}
 o.push({n:n,due:ds,paid:p,df:df,st:st})}return o}
@@ -1005,10 +1009,10 @@ $("trs").textContent=all.length+" customer • "+all.filter(function(s){return s
 $("trb").innerHTML=l.length?l.map(function(s){var n=s.ok+s.late,rt=trRate(s);
 return '<tr><td><b>'+esc(s.nama)+'</b></td><td class=n>'+s.ks.length+'</td><td class=n>'+s.paid+'</td><td class=n>'+(n?s.ok+' ('+Math.round(s.ok/n*100)+'%)':"-")+'</td><td class=n>'+(s.late?s.late+'<br><small style="color:var(--mu)">rata-rata '+Math.round(s.lateDays/s.late)+' hr, maks '+s.maxLate+' hr</small>':"-")+'</td><td class=n>'+(s.over?'<span class="bd late">'+s.over+' angsuran</span>':"-")+'</td><td>'+(s.last?dT(s.last):"-")+'</td><td><span class="bd '+rt[1]+'">'+rt[0]+'</span></td><td class=a><button class=p onclick="trDetail('+all.indexOf(s)+')">Detail</button></td></tr>'}).join(""):'<tr><td class=em colspan=9>Belum ada data yang cocok.</td></tr>'}
 function trRow(r){var c=r.st==="ok"?"l":r.st==="late"||r.st==="over"?"late":"",t=r.st==="ok"?(r.df===0?"Tepat waktu":"Lebih awal "+(-r.df)+" hr"):r.st==="late"?"Telat "+r.df+" hr":r.st==="over"?"Belum bayar • telat "+r.df+" hr":r.st==="nodate"?"Sudah dibayar":"Belum jatuh tempo";
-return '<div class=rl style="border-top:0;padding:6px 0"><div class=i><b>Angsuran ke-'+r.n+'</b> <span class="bd '+c+'">'+t+'</span><small>Jatuh tempo '+dT(r.due)+(r.st==="nodate"?' • tanggal bayar tidak tercatat':r.paid?' • dibayar '+dT(r.paid):'')+'</small></div></div>'}
+return '<div class=rl style="border-top:0;padding:6px 0"><div class=i><b>Angsuran ke-'+r.n+'</b> <span class="bd '+c+'">'+t+'</span><small>Jatuh tempo '+dT(r.due)+(r.st==="nodate"?' • tanggal bayar tidak tercatat':r.paid?' • dibayar '+dT(r.paid):'')+'</small></div>'+(r.paid?proofBtn(r.x,r.paid):'')+'</div>'}
 function trDetail(i){var s=TR[i];if(!s)return;var rt=trRate(s);$("trdt").textContent=s.nama;
 var h='<div class=kr><span>Penilaian</span><b>'+rt[0]+'</b></div><div class=kr><span>Tepat waktu / terlambat</span><b>'+s.ok+' / '+s.late+'</b></div><div class=kr><span>Tertunggak sekarang</span><b>'+s.over+' angsuran</b></div><div class=kr><span>Pembayaran terakhir</span><b>'+(s.last?dT(s.last):"-")+'</b></div>';
-s.ks.forEach(function(x){h+='<h3 style="margin:14px 0 4px">'+esc(x.ket||"Kredit")+' '+bdg(x)+'</h3><div class=pv style="margin:0 0 6px">Angsuran '+rp(x.angs)+' × '+x.bulan+' bulan • mulai '+fmD(new Date(x.tgl+"T00:00:00"))+'</div>'+s.rows.filter(function(r){return r.x===x}).map(trRow).join("")});
+s.ks.forEach(function(x){h+='<h3 style="margin:14px 0 4px">'+esc(x.ket||"Kredit")+' '+bdg(x)+'</h3><div class=pv style="margin:0 0 6px">Angsuran '+rp(x.angs)+' × '+x.bulan+' bulan • mulai '+fmD(new Date(x.tgl+"T00:00:00"))+' • jatuh tempo tanggal yang sama tiap bulan</div>'+s.rows.filter(function(r){return r.x===x}).map(trRow).join("")});
 $("trdb").innerHTML=h;$("trd").showModal()}
 $("trdx").onclick=function(){$("trd").close()};$("trq").oninput=$("trf").onchange=renderTrack;
 function trStat(r){return r.st==="ok"?(r.df===0?"Tepat waktu":"Lebih awal"):r.st==="late"?"Terlambat":r.st==="nodate"?"Dibayar (tanggal tidak tercatat)":r.st==="over"?"Belum bayar (lewat jatuh tempo)":"Belum jatuh tempo"}
@@ -1034,6 +1038,13 @@ ev.forEach(function(e){if(e.s!==cur){cur=e.s;var d=new Date(e.s+"T00:00:00");h+=
 h+='<div class=rl style="border-top:0;padding:6px 0"><span class=ava>'+esc((e.n||"?").charAt(0).toUpperCase())+'</span><div class=i><b>'+esc(e.n)+'</b><small>'+esc(e.k||"-")+' • angsuran ke-'+e.i+'/'+e.b+'</small></div><b style="color:var(--ok)">+ '+rp(e.a)+'</b></div>'});
 $("wkl").innerHTML=h||'<div class=em>Belum ada pembayaran di minggu ini.</div>'}
 $("wkp").onclick=function(){WK--;renderWeek()};$("wkn").onclick=function(){if(WK<0){WK++;renderWeek()}};
+
+/* ===== v9: foto bukti di riwayat pembayaran ===== */
+var pxData="";
+function proofList(x,d){return d?pb.concat(kpb).filter(function(r){return+r.kredit_id===x.id&&r.tgl===d&&r.status==="disetujui"}):[]}
+function proofBtn(x,d){var l=proofList(x,d);return l.map(function(r,i){return'<button onclick="foto('+(+r.id)+')">🧾 Foto'+(l.length>1?' '+(i+1):'')+'</button>'}).join(" ")}
+$("pxf").onchange=function(){var f=this.files[0];pxData="";$("pxp").innerHTML="";if(!f)return;
+readImg(f,function(d){pxData=d;var im=document.createElement("img");im.src=d;im.alt="Pratinjau bukti";im.style.cssText="display:block;max-width:100%;max-height:160px;border-radius:12px;margin-top:8px";$("pxp").appendChild(im)},function(t){alert(t)})};
 render();
 (async function(){try{if(recovery())return;var s0=localStorage.getItem(SK);if(!s0)return;var la=+localStorage.getItem(LK)||0;
 if(la&&Date.now()-la>IDLE){clearS();try{localStorage.removeItem(LK)}catch(e){}idleNote();return}

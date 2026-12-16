@@ -5,7 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pencatatan Tabungan</title>
 <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1f8fe0">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lap Kredit">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <style>
 :root{--bg:#bfe3ff;--fr:#e3f1ff;--card:#fff;--tx:#17212f;--mu:#7d8aa0;--br:#e7eef7;--thb:#eaf4ff;--pr:#1f8fe0;--prt:#fff;--bar:#55bbff;--pk:#ff6b8b;--yl:#ffdc6b;--ylt:#3a2f00;--ok:#1f9d63;--wr:#e5486b;--am:#b7791f;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -282,7 +288,7 @@ td.a button{min-height:38px;margin-bottom:4px}
 <div class="pv" style="margin-top:8px">Jatuh tempo dihitung per angsuran, pada tanggal yang sama setiap bulan sejak tanggal kredit (angsuran ke-1 = tanggal kredit + 1 bulan, ke-2 = + 2 bulan, dan seterusnya; jika bulan tujuan tidak punya tanggal itu, dipakai tanggal terakhir bulan tersebut). Tepat waktu = dibayar pada atau sebelum tanggal jatuh tempo. Terlambat = dibayar setelah jatuh tempo. Tertunggak = sudah lewat jatuh tempo dan belum dibayar. Angsuran lama yang tanggal bayarnya tidak tercatat tidak ikut dinilai. Penilaian: Lancar (≥90% tepat waktu), Cukup (60–89%), Sering telat (&lt;60%).</div>
 </div>
 <div id="v10" style="display:none">
-<div class="bar"><input id="lgq" type="search" autocomplete="off" placeholder="Cari nasabah…"><select id="lgf"><option value="all">Semua nasabah</option><option value="aktif">Masih ada kredit / gadai aktif</option><option value="selesai">Sudah selesai (tidak ada yang aktif)</option><option value="kredit">Pernah kredit</option><option value="gadai">Pernah gadai</option></select><select id="lgs"><option value="tx">Peringkat: jumlah transaksi</option><option value="nom">Peringkat: total nominal</option><option value="kn">Peringkat: jumlah kredit</option><option value="kv">Peringkat: nominal kredit</option><option value="gn">Peringkat: jumlah gadai</option><option value="gv">Peringkat: dana gadai</option><option value="nama">Urut nama (A–Z)</option></select><button class="p" id="lgx">📥 Ekspor Excel</button><button id="lgc">Ekspor CSV</button><span class="pv" id="lgt" style="align-self:center;margin:0"></span></div>
+<div class="bar"><input id="lgq" type="search" autocomplete="off" placeholder="Cari nasabah…"><select id="lgf"><option value="all">Semua nasabah</option><option value="aktif">Masih ada kredit / gadai aktif</option><option value="selesai">Sudah selesai (tidak ada yang aktif)</option><option value="kredit">Pernah kredit</option><option value="gadai">Pernah gadai</option></select><select id="lgs"><option value="tx">Peringkat: jumlah transaksi</option><option value="nom">Peringkat: total nominal</option><option value="kn">Peringkat: jumlah kredit</option><option value="kv">Peringkat: nominal kredit</option><option value="gn">Peringkat: jumlah gadai</option><option value="gv">Peringkat: dana gadai</option><option value="nama">Urut nama (A–Z)</option></select><button class="p" id="wkx" title="Ringkasan untuk diunduh tiap minggu">📅 Ekspor Mingguan</button><button class="p" id="lgx">📥 Ekspor Excel</button><button id="lgc">Ekspor CSV</button><span class="pv" id="lgt" style="align-self:center;margin:0"></span></div>
 <div class="tw tl"><table><thead><tr><th>#</th><th>Nasabah</th><th>Kredit</th><th>Nominal Kredit</th><th>Gadai</th><th>Dana Gadai</th><th>Total Transaksi</th><th>Total Nominal</th><th>Status</th><th>Aktivitas Terakhir</th><th>Aksi</th></tr></thead><tbody id="lgb"></tbody></table></div>
 <div class="pv" style="margin-top:8px">Satu nasabah = satu nama (huruf besar/kecil tidak dibedakan), gabungan semua kredit dan gadainya. Nominal kredit = DP + total angsuran. Dana gadai = jumlah pinjaman gadai. Total transaksi = jumlah kredit + jumlah gadai; total nominal = nominal kredit + dana gadai. Status Aktif = masih ada kredit yang belum lunas atau gadai yang belum ditebus. Peringkat mengikuti urutan yang dipilih; nasabah dengan nilai sama berbagi nomor peringkat. Tombol Log menampilkan riwayat kronologis (kredit dibuka, angsuran dibayar, lunas, gadai dimulai dan ditebus).</div>
 </div>
@@ -1198,6 +1204,40 @@ function leRows(){var r=[];LG.forEach(function(o){logEv(o).forEach(function(e){r
 $("t10").onclick=function(){tab(10);renderLog()};$("lgq").oninput=$("lgf").onchange=$("lgs").onchange=renderLog;$("lgdx").onclick=function(){$("lgd").close()};
 $("lgx").onclick=function(){renderLog();xlsOut("logbook-nasabah-"+iso(new Date())+".xlsx",[["Logbook Nasabah",LGH,lgRows(),[5,6,9,11]],["Log Aktivitas",LEH,leRows(),[5]]])};
 $("lgc").onclick=function(){renderLog();csvOut("logbook-nasabah.csv",LGH,lgRows())};
+
+/* ===== Ekspor ringkasan mingguan ===== */
+function wkRows(list){var a=list.slice().sort(function(x,y){return(y.nom-x.nom)||(y.tx-x.tx)||x.nama.localeCompare(y.nama)}),rk=0,pv=null;
+return a.map(function(o,i){if(o.nom!==pv){rk=i+1;pv=o.nom}return[rk,o.nama,o.hp||"",o.kn,o.kAkt,o.kv,o.sis,o.gn,o.gAkt,o.gv,o.tx,o.nom,o.akt?"Aktif":"Selesai",o.first||"",o.last||""]})}
+function wkStat(d){return d===null?"":d<0?"Terlambat "+(-d)+" hari":d===0?"Jatuh tempo hari ini":"Berjalan"}
+function wkSheets(){var L=logList(),ak=L.filter(function(o){return o.akt>0}),se=L.filter(function(o){return o.akt===0}),d7=new Date(T);d7.setDate(d7.getDate()-7);var s7=iso(d7),td=iso(new Date());
+var rek=[],pay=[],ev=[];
+ak.slice().sort(function(a,b){return a.nama.localeCompare(b.nama)}).forEach(function(o){
+o.ks.filter(function(x){return x.sisa>0}).forEach(function(x){var d=nd(x),dy=dd(x);rek.push([o.nama,"Kredit",x.ket||"",x.tgl||"",(x.dp||0)+x.angs*x.bulan,x.angs,(x.bulan-x.sisa)+"/"+x.bulan,x.sisa,x.angs*x.sisa,d?iso(d):"",wkStat(dy)])});
+o.gs.filter(gdAct).forEach(function(r){var d=gdDue(r),dy=gdDays(r);rek.push([o.nama,"Gadai",r.jenis||"",r.tgl_order||"",+r.modal||0,"","","",gdTot(r),d?iso(d):"",wkStat(dy)])});
+o.ks.forEach(function(x){if(!x.tgl||!x.bulan)return;trInst(x).forEach(function(r){if(r.st==="next")return;pay.push([o.nama,x.ket||"",r.n,r.due,r.paid||"",r.df===null?"":r.df,trStat(r),x.angs])})})});
+se.forEach(function(o){logEv(o).forEach(function(e){ev.push([o.nama,e.d,e.k,e.t,e.s,e.a])})});
+var ps=payEv().filter(function(e){return e.s>s7&&e.s<=td}),psT=ps.reduce(function(a,e){return a+e.a},0),
+gt=pd.filter(function(r){return isG(r)&&r.status==="ditebus"&&r.tgl_tebus&&r.tgl_tebus>s7&&r.tgl_tebus<=td}),
+due7=data.filter(function(x){return x.sisa>0&&dd(x)!==null&&dd(x)<=7}).length+pd.filter(function(r){return gdAct(r)&&gdDays(r)!==null&&gdDays(r)<=7}).length,
+late=data.filter(function(x){return x.sisa>0&&dd(x)!==null&&dd(x)<0}).length+pd.filter(function(r){return gdAct(r)&&gdDays(r)!==null&&gdDays(r)<0}).length,
+kA=data.filter(function(x){return!x.tanda&&x.sisa>0}),gA=pd.filter(gdAct),
+sum=[["Tanggal ekspor",td,""],["Periode pembayaran masuk",s7+" s/d "+td+" (7 hari terakhir)",""],
+["Nasabah aktif (kredit/gadai berjalan)",ak.length,""],["Nasabah selesai",se.length,""],
+["Kredit berjalan",kA.length,kA.reduce(function(a,x){return a+x.angs*x.sisa},0)],
+["Gadai aktif (nominal = total tebus)",gA.length,gA.reduce(function(a,r){return a+gdTot(r)},0)],
+["Dana gadai aktif (pokok)",gA.length,gA.reduce(function(a,r){return a+(+r.modal||0)},0)],
+["Jatuh tempo ≤ 7 hari (termasuk terlambat)",due7,""],["Terlambat / tertunggak sekarang",late,""],
+["Pembayaran angsuran masuk 7 hari terakhir",ps.length,psT],["Gadai ditebus 7 hari terakhir",gt.length,gt.reduce(function(a,r){return a+gdTot(r)},0)]];
+return[["Ringkasan",["Keterangan","Jumlah","Nominal"],sum,[2]],
+["Nasabah Aktif",LGH,wkRows(ak),[5,6,9,11]],
+["Rekening Aktif",["Nasabah","Kategori","Barang / Jenis","Tanggal Mulai","Nominal / Dana","Angsuran per Bulan","Dibayar","Sisa Bulan","Sisa Tagihan / Total Tebus","Jatuh Tempo Berikutnya","Status"],rek,[4,5,8]],
+["Pembayaran Nasabah Aktif",["Nasabah","Kredit","Angsuran ke","Jatuh Tempo","Tanggal Bayar","Selisih (hari)","Status","Nominal"],pay,[7]],
+["Nasabah Selesai",LGH,wkRows(se),[5,6,9,11]],
+["Riwayat Nasabah Selesai",LEH,ev,[5]]]}
+$("wkx").onclick=function(){xlsOut("ringkasan-mingguan-"+iso(new Date())+".xlsx",wkSheets())};
+
+/* PWA: daftarkan service worker sejak halaman dibuka (agar bisa dipasang di layar utama) */
+try{if("serviceWorker" in navigator&&location.protocol!=="file:")window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}catch(e){}
 </script>
 </body>
 </html>

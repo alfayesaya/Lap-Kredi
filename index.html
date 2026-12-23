@@ -274,7 +274,7 @@ td.a button{min-height:38px;margin-bottom:4px}
 <div class="big" id="ixt"></div><div class="pv" id="ixs" style="margin:2px 0 0"></div><div class="pv" id="ixn" style="margin:2px 0 0"></div>
 <div class="rg2"><div><div class="pv" style="margin:0"><b>Uang masuk per bulan</b> (angsuran + DP)</div><div class="bars" id="ixc"></div></div><div><div class="pv" style="margin:0"><b>Untung per bulan</b> (kredit + pendapatan)</div><div class="bars gr" id="ixb"></div></div></div>
 <div class="pv" style="margin:6px 0 0">Batang pudar = proyeksi (angsuran yang belum dibayar sesuai jadwal).</div>
-<div class="tw" style="margin-top:10px"><table><thead><tr><th>Bulan</th><th>Uang Masuk</th><th>Untung Kredit</th><th>Untung Pendapatan</th><th>Total Untung</th></tr></thead><tbody id="ixr"></tbody><tfoot id="ixf"></tfoot></table></div>
+<div class="tw" style="margin-top:10px"><table><thead><tr><th>Bulan</th><th>Uang Masuk</th><th>Untung Kredit</th><th>Untung Pendapatan &amp; Gadai</th><th>Total Untung</th></tr></thead><tbody id="ixr"></tbody><tfoot id="ixf"></tfoot></table></div>
 <div class="bar" style="margin-top:10px"><button class="p" id="rkx">📥 Ekspor Rekap &amp; Estimasi (Excel)</button><button id="rkc">Ekspor CSV</button></div>
 <div class="pv" style="margin-top:8px">Cara hitung: hanya kredit yang sudah diisi modalnya. Untung total = DP + (angsuran × tenor) − modal. Untung tiap bulan = uang yang masuk bulan itu × persentase untung kredit tersebut (untung total ÷ total bayar), jadi tiap angsuran membawa untung yang sama. Kredit tanpa modal tidak dihitung. Pendapatan: profit dihitung di bulan tanggal payment. Angsuran yang sudah lewat jatuh tempo tetapi belum dibayar diproyeksikan masuk bulan ini.</div></div>
 <div class="c" style="margin-bottom:16px"><div class="hd"><h2>⏳ Panjang Angsuran &amp; Estimasi Selesai</h2></div>
@@ -440,6 +440,7 @@ td.a button{min-height:38px;margin-bottom:4px}
 <div class="g2"><div class="f"><label for="iign">Nama (penggadai)</label><input id="iign" list="iigl2" autocomplete="off" placeholder="ketik / pilih nasabah"><datalist id="iigl2"></datalist></div><div class="f"><label for="iigj">Jenis gadai</label><input id="iigj" list="iigl" placeholder="mis. HP, emas, BPKB"><datalist id="iigl"><option value="HP"><option value="Emas"><option value="Laptop"><option value="BPKB Motor"><option value="BPKB Mobil"><option value="Sertifikat"></datalist></div></div>
 <div class="pv" id="iigi" style="margin:0 0 8px"></div>
 <div class="g2"><div class="f"><label for="iigh">No. WhatsApp (untuk pengingat)</label><input id="iigh" inputmode="tel" placeholder="08123456789"></div><div class="f"><label for="iigs">Status gadai</label><select id="iigs"><option value="aktif">Masih gadai</option><option value="ditebus">Sudah ditebus</option></select></div></div>
+<div class="f" id="iigdw" style="display:none"><label for="iigd">Tanggal ditebus (profit dicatat di bulan ini)</label><input id="iigd" type="date"></div>
 <div class="g2"><div class="f"><label for="iigt">Lama gadai (bulan)</label><input id="iigt" type="number" min="1" value="1" inputmode="numeric"></div><div class="f"><label for="iigq">Profit (% per bulan)</label><input id="iigq" type="number" min="0" step="0.01" inputmode="decimal" placeholder="mis. 10"></div></div>
 </div>
 <div class="g2"><div class="f"><label for="iim" id="iiml">Modal (Rp)</label><input id="iim" type="number" min="0" inputmode="numeric"></div><div class="f"><label for="iip">Profit (Rp)</label><input id="iip" type="number" inputmode="numeric"></div></div>
@@ -946,7 +947,7 @@ data.forEach(function(x){if(x.tanda||!x.tgl)return;var tot=(x.dp||0)+totA(x),hm=
 if(x.dp){k=x.tgl.slice(0,7);ad(C,k,x.dp);ad(K,k,hm?x.dp*mg:0)}
 hist(x).forEach(function(s,hi){if(!s)return;k=s.slice(0,7);a=amt(x,hi+1);ad(C,k,a);ad(K,k,hm?a*mg:0)});
 p=x.bulan-x.sisa;for(j=1;j<=x.sisa;j++){d=am(x.tgl,p+j);if(!d)continue;k=mk(d.getFullYear(),d.getMonth());if(k<cm)k=cm;a=amt(x,p+j);ad(CP,k,a);ad(KP,k,hm?a*mg:0)}});
-pd.forEach(function(r){if(r.tgl_payment)ad(P,r.tgl_payment.slice(0,7),+r.profit||0)});return{K:K,KP:KP,C:C,CP:CP,P:P,cm:cm}}
+pd.forEach(function(r){var k=pdRec(r);if(k)ad(P,k,+r.profit||0)});return{K:K,KP:KP,C:C,CP:CP,P:P,cm:cm}}
 function renderProfit(){var M=profMaps(),base=T.getFullYear()*12+T.getMonth(),v=[],l=[],tot=0,i,b,m,t,k;
 for(i=-5;i<=0;i++){b=base+i;m=((b%12)+12)%12;k=mk(Math.floor(b/12),m);t=(M.K[k]||0)+(M.P[k]||0);v.push(t);l.push(MSs[m]);tot+=t}
 $("b3t").innerHTML=rp(tot)+' <small>bulan ini '+rp(v[5])+'</small>';$("b3").innerHTML=bars(v,l);renderRekap(M);renderLama();renderPd()}
@@ -958,12 +959,13 @@ $("ixr").innerHTML=R.map(function(r){ct+=r.c;kt+=r.kv;pt+=r.pv;kr+=r.kr;kp+=r.kp
 return '<tr'+(r.fut?' style="opacity:.78"':'')+'><td>'+IM[r.i]+(r.fut?' <span class="bd">proyeksi</span>':r.cur?' <span class="bd today">bulan ini</span>':'')+'</td><td class=n>'+(r.c?rp(r.c):"-")+'</td><td class=n>'+(r.kv?rp(r.kv):"-")+'</td><td class=n>'+(r.pv?rp(r.pv):"-")+'</td><td class=n><b>'+(t?rp(t):"-")+'</b></td></tr>'}).join("");
 $("ixf").innerHTML='<tr><td>Total '+y+'</td><td class=n>'+rp(ct)+'</td><td class=n>'+rp(kt)+'</td><td class=n>'+rp(pt)+'</td><td class=n>'+rp(kt+pt)+'</td></tr>';
 $("ixt").innerHTML=rp(kt+pt)+' <small>untung '+y+'</small>';
-$("ixs").textContent="Uang masuk "+rp(ct)+" • Untung kredit "+rp(kt)+" (terealisasi "+rp(kr)+", proyeksi "+rp(kp)+") • Untung pendapatan "+rp(pt);
+$("ixs").textContent="Uang masuk "+rp(ct)+" • Untung kredit "+rp(kt)+" (terealisasi "+rp(kr)+", proyeksi "+rp(kp)+") • Untung pendapatan & gadai ditebus "+rp(pt);
 $("ixc").innerHTML=bars(R.map(function(r){return r.c}),MSs,R.map(function(r){return r.fut}));$("ixb").innerHTML=bars(R.map(function(r){return r.kv+r.pv}),MSs,R.map(function(r){return r.fut}));
-var w=pd.filter(function(r){return!r.tgl_payment}),nm=data.filter(function(x){return!x.tanda&&!(x.modal>0)}),
+var w=pd.filter(function(r){return isG(r)?(r.status==="ditebus"&&!(r.tgl_tebus||r.tgl_payment)):!r.tgl_payment}),ga=pd.filter(gdAct),nm=data.filter(function(x){return!x.tanda&&!(x.modal>0)}),
 m1=nm.length?"⚠️ "+nm.length+" kredit belum diisi modalnya, jadi untungnya tidak dihitung: "+nm.slice(0,6).map(function(x){return esc(x.nama)}).join(", ")+(nm.length>6?", +"+(nm.length-6)+" lainnya":"")+". Isi modal lewat Edit di tab Data Kredit.":"",
-m2=w.length?w.length+" pendapatan belum punya tanggal payment (profit "+rp(w.reduce(function(s,r){return s+(+r.profit||0)},0))+"), belum masuk rekap.":"";
-$("ixn").innerHTML=[m1,m2].filter(Boolean).join("<br>")}
+m2=w.length?w.length+" pendapatan belum punya tanggal (profit "+rp(w.reduce(function(s,r){return s+(+r.profit||0)},0))+"), belum masuk rekap.":"",
+m3=ga.length?"ℹ️ "+ga.length+" gadai belum ditebus (profit "+rp(ga.reduce(function(s,r){return s+(+r.profit||0)},0))+"), baru masuk rekap pada bulan tanggal ditebus.":"";
+$("ixn").innerHTML=[m1,m2,m3].filter(Boolean).join("<br>")}
 function lmDiff(f){return f?f.getFullYear()*12+f.getMonth()-(T.getFullYear()*12+T.getMonth()):null}
 function lmTxt(f){var d=lmDiff(f);return d===null?"-":d>0?d+" bulan lagi":d===0?"bulan ini":"lewat jadwal"}
 function lamaList(){return data.filter(function(x){return!x.tanda&&x.sisa>0&&x.bulan>0}).map(function(x){return{x:x,f:am(x.tgl,x.bulan)}}).sort(function(a,b){return(a.f||0)-(b.f||0)})}
@@ -994,14 +996,14 @@ function pdCalc(){if(pdTipe()){var m=+$("iim").value||0,t=Math.max(1,+$("iigt").
 if($("iigq").value!=="")$("iip").value=Math.round(m*(+$("iigq").value||0)/100*t);
 if(o&&($("iiy").value===""||pdAutoY)){var d=am(o,t);if(d){$("iiy").value=iso(d);pdAutoY=true}}}pdIv()}
 $("iim").oninput=pdCalc;$("iip").oninput=pdIv;$("iigq").oninput=$("iigt").oninput=$("iio").onchange=pdCalc;$("iiy").oninput=function(){pdAutoY=false};$("iity").onchange=function(){pdGv();pdCalc()};
-function pdOpen(r){pdId=r?+r.id:null;$("iit").textContent=r?"Edit Pendapatan":"Tambah Pendapatan";$("iib").value=r?r.barang:"";$("iim").value=r?r.modal:"";$("iip").value=r?r.profit:"";$("iio").value=r&&r.tgl_order?r.tgl_order:iso(new Date());$("iiy").value=r&&r.tgl_payment?r.tgl_payment:"";$("iin").textContent="";var g=r&&r.tipe==="gadai";$("iigh").value=g&&r.hp||"";$("iigs").value=g&&r.status==="ditebus"?"ditebus":"aktif";$("iity").value=g?"gadai":"jual";$("iign").value=g&&r.nama||"";$("iigj").value=g&&r.jenis||"";$("iigt").value=g&&r.tenor?r.tenor:1;$("iigq").value=g&&r.persen!=null?r.persen:"";pdAutoY=false;gdNames();pdGv();gdHint();$("iid").showModal()}
+function pdOpen(r){pdId=r?+r.id:null;$("iit").textContent=r?"Edit Pendapatan":"Tambah Pendapatan";$("iib").value=r?r.barang:"";$("iim").value=r?r.modal:"";$("iip").value=r?r.profit:"";$("iio").value=r&&r.tgl_order?r.tgl_order:iso(new Date());$("iiy").value=r&&r.tgl_payment?r.tgl_payment:"";$("iin").textContent="";var g=r&&r.tipe==="gadai";$("iigh").value=g&&r.hp||"";$("iigs").value=g&&r.status==="ditebus"?"ditebus":"aktif";$("iigd").value=g&&r.tgl_tebus?r.tgl_tebus:"";$("iity").value=g?"gadai":"jual";$("iign").value=g&&r.nama||"";$("iigj").value=g&&r.jenis||"";$("iigt").value=g&&r.tenor?r.tenor:1;$("iigq").value=g&&r.persen!=null?r.persen:"";pdAutoY=false;gdNames();pdGv();gdHint();pdTb();$("iid").showModal()}
 function pdEdit(id){pdOpen(pd.find(function(r){return+r.id===id}))}
 $("ixadd").onclick=function(){pdOpen(null)};$("iic").onclick=function(){$("iid").close()};
 $("iis").onclick=async function(){var g=pdTipe(),nm=$("iign").value.trim(),jn=$("iigj").value.trim(),tn=Math.max(1,Math.round(+$("iigt").value||1)),b=g?("Gadai "+jn+" — "+nm):$("iib").value.trim(),n=$("iin");
 if(g&&(!nm||!jn)){n.textContent="Nama dan jenis gadai wajib diisi.";return}if(!g&&!b){n.textContent="Barang wajib diisi.";return}
 var m=+$("iim").value||0;if(m<0){n.textContent="Modal tidak boleh minus.";return}
 var o={id:pdId||Date.now(),barang:b,modal:m,profit:+$("iip").value||0,tgl_order:$("iio").value||null,tgl_payment:$("iiy").value||null},btn=this;
-if(pdExt){o.tipe=g?"gadai":"jual";o.nama=g?nm:null;o.jenis=g?jn:null;o.tenor=g?tn:null;o.persen=g?(+$("iigq").value||0):null;o.hp=g?($("iigh").value.trim()||null):null;o.status=g?$("iigs").value:"aktif";o.tgl_tebus=g&&$("iigs").value==="ditebus"?(((pd.find(function(q){return+q.id===pdId})||{}).tgl_tebus)||iso(new Date())):null}
+if(pdExt){o.tipe=g?"gadai":"jual";o.nama=g?nm:null;o.jenis=g?jn:null;o.tenor=g?tn:null;o.persen=g?(+$("iigq").value||0):null;o.hp=g?($("iigh").value.trim()||null):null;o.status=g?$("iigs").value:"aktif";o.tgl_tebus=g&&$("iigs").value==="ditebus"?($("iigd").value||iso(new Date())):null}
 else if(g){n.textContent="Kolom gadai belum ada di database. Jalankan setup-gadai.sql di Supabase > SQL Editor dulu.";return}
 btn.disabled=true;n.textContent="";
 try{await api("/rest/v1/pendapatan?on_conflict=id","POST",[o],{Prefer:"resolution=merge-duplicates,return=minimal"});var i=pd.findIndex(function(r){return+r.id===o.id});if(i>=0)pd[i]=o;else pd.push(o);pdErr="";$("iid").close();renderProfit()}
@@ -1186,7 +1188,7 @@ function gdAct(r){return isG(r)&&r.status!=="ditebus"}
 function gdDue(r){if(r.tgl_payment)return new Date(r.tgl_payment+"T00:00:00");return r.tgl_order?am(r.tgl_order,+r.tenor||1):null}
 function gdDays(r){var d=gdDue(r);return d?Math.round((d-T)/864e5):null}
 function gdTot(r){return(+r.modal||0)+(+r.profit||0)}
-function gdBd(r){if(r.status==="ditebus")return'<span class="bd l">Ditebus</span>';var d=gdDays(r);if(d===null)return"-";return d<0?'<span class="bd late">Telat '+(-d)+' hr</span>':d===0?'<span class="bd today">Hari ini</span>':'<span class="bd">'+d+' hari lagi</span>'}
+function gdBd(r){if(r.status==="ditebus")return'<span class="bd l">Ditebus'+(r.tgl_tebus?' '+dT(r.tgl_tebus):'')+'</span>';var d=gdDays(r);if(d===null)return"-";return d<0?'<span class="bd late">Telat '+(-d)+' hr</span>':d===0?'<span class="bd today">Hari ini</span>':'<span class="bd">'+d+' hari lagi</span>'}
 function gdT(r){var d=gdDue(r),dy=gdDays(r),t=dy===null?"":dy<0?"sudah lewat jatuh tempo "+(-dy)+" hari":dy===0?"jatuh tempo hari ini":"akan jatuh tempo pada "+fmD(d);
 return"Halo "+sapa({nama:r.nama})+", mengingatkan gadai "+(r.jenis||"")+" sebesar "+rp(+r.modal||0)+" "+t+(d&&dy<=0?" ("+fmD(d)+")":"")+". Total tebus "+rp(gdTot(r))+" (pokok "+rp(+r.modal||0)+" + profit "+rp(+r.profit||0)+"). Mohon konfirmasi ya. Terima kasih banyak 🙏"}
 function gdPs(r){return{id:"g"+r.id,nama:r.nama||r.barang,ket:"Gadai "+(r.jenis||""),angs:gdTot(r),hp:r.hp||"",sisa:1,bulan:1,tgl:r.tgl_order,_g:r}}
@@ -1206,8 +1208,8 @@ el.insertAdjacentHTML("beforeend",gl.map(function(r){return'<div class=rl><div c
 var tt=kc+gl.length;$("bnt").textContent=tt?tt+" pelanggan "+(w>=9999?"(semua kredit & gadai berjalan)":"jatuh tempo dalam "+w+" hari")+". Tekan panah untuk mulai.":"Tidak ada tagihan jatuh tempo dalam jangkauan ini 🎉";
 $("cnt").textContent=((+$("cnt").textContent||0)+g7)||""}
 function gdWa(id){var r=pd.find(function(x){return+x.id===id});if(r)window.open(waLink(r,gdT(r)),"_blank")}
-async function gdTebus(id){var r=pd.find(function(x){return+x.id===id});if(!r||!confirm("Tandai gadai "+r.nama+" ("+(r.jenis||"")+") sudah ditebus?"))return;
-try{var t=iso(new Date());await api("/rest/v1/pendapatan?id=eq."+id,"PATCH",{status:"ditebus",tgl_tebus:t},{Prefer:"return=minimal"});r.status="ditebus";r.tgl_tebus=t;renderProfit()}catch(e){alert("Gagal memperbarui: "+e.message)}}
+async function gdTebus(id){var r=pd.find(function(x){return+x.id===id});if(!r)return;var t=prompt("Tanggal gadai "+r.nama+" ("+(r.jenis||"")+") ditebus (format TTTT-BB-HH).\nProfit "+rp(+r.profit||0)+" dicatat di bulan tanggal ini:",iso(new Date()));if(t===null)return;t=t.trim();if(!/^\d{4}-\d{2}-\d{2}$/.test(t)||isNaN(new Date(t+"T00:00:00"))){alert("Format tanggal salah. Contoh: 2026-12-22");return}
+try{await api("/rest/v1/pendapatan?id=eq."+id,"PATCH",{status:"ditebus",tgl_tebus:t},{Prefer:"return=minimal"});r.status="ditebus";r.tgl_tebus=t;renderProfit()}catch(e){alert("Gagal memperbarui: "+e.message)}}
 var _dash=dash;dash=function(){_dash();gdDash();gdNames()};
 var _rProf=renderProfit;renderProfit=function(){_rProf();dash();renderLog()};
 
@@ -1377,6 +1379,11 @@ $(id+"o").onchange=function(){var on=this.checked;$(id+"b").style.display=on?"":
 $(id+"a").onclick=function(){thAddRow(id,"","")}}
 thInit("thf",{a:"fa",b:"fb",cb:function(on,n){if(on){$("fs").value=editId?Math.max(0,n-thPaid):n}pv()}});
 thInit("thn",{a:"nka",b:"nkb",cb:function(){nkV()}});
+
+/* ===== profit gadai dicatat saat ditebus, di bulan tanggal tebus ===== */
+function pdRec(r){if(isG(r)){if(r.status!=="ditebus")return null;var d=r.tgl_tebus||r.tgl_payment;return d?d.slice(0,7):null}return r.tgl_payment?r.tgl_payment.slice(0,7):null}
+function pdTb(){var on=$("iigs").value==="ditebus";$("iigdw").style.display=on?"":"none";if(on&&!$("iigd").value)$("iigd").value=iso(new Date())}
+$("iigs").onchange=pdTb;
 /* PWA: daftarkan service worker sejak halaman dibuka (agar bisa dipasang di layar utama) */
 try{if("serviceWorker" in navigator&&location.protocol!=="file:")window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}catch(e){}
 
